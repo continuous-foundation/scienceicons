@@ -28,15 +28,23 @@ jobs:
           registry-url: 'https://registry.npmjs.org'
       - run: bun install --frozen-lockfile
       - name: Version PR or publish
+        id: changesets
         uses: changesets/action@v1
         with:
           version: bun run version
           publish: bun run release
           title: '🚀 Version Packages'
           commit: '🚀 Version Packages'
+          # changesets v3 output no longer tells the action what it tagged; the next step does it
+          createGithubReleases: false
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NPM_CONFIG_PROVENANCE: true
+      - name: Push tags and create GitHub releases
+        if: steps.changesets.outputs.hasChangesets == 'false'
+        run: bun ./scripts/github-releases.js
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   typst:
     # Typst Universe only accepts packages by PR to typst/packages. Open one when
@@ -80,6 +88,9 @@ jobs:
           git clone --filter=blob:none --sparse --depth 1 "https://x-access-token:${GH_TOKEN}@github.com/${FORK}.git" packages
           git -C packages sparse-checkout set packages/preview/scienceicons
           make -C typst copy-files PACKAGE_FOLDER="$PWD/packages/packages/preview/scienceicons/$VERSION"
+          # typst/packages asks for README links pinned to this release, not to main
+          sed -i -E "s#scienceicons/(blob|tree)/main/#scienceicons/\1/${GITHUB_SHA}/#g" \
+            "packages/packages/preview/scienceicons/$VERSION/README.md"
           cd packages
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

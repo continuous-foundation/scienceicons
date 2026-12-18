@@ -147,7 +147,7 @@ Releases use [changesets](https://github.com/changesets/changesets). Add a chang
 bun changeset
 ```
 
-When changesets land on `main`, the Release workflow opens a "Version Packages" PR. Merging that PR publishes to npm and pushes the Typst package to a branch on the `TYPST_PACKAGES_FORK` fork of [typst/packages](https://github.com/typst/packages) (using the `TYPST_PACKAGES_TOKEN` secret). It opens the PR when the token allows it; otherwise the job summary links to the PR to open.
+When changesets land on `main`, the Release workflow opens a "Version Packages" PR. Merging that PR publishes to npm, pushes a `<package>@<version>` tag and GitHub release for each package, and pushes the Typst package to a branch on the `TYPST_PACKAGES_FORK` fork of [typst/packages](https://github.com/typst/packages) (using the `TYPST_PACKAGES_TOKEN` secret). It opens the PR when the token allows it; otherwise the job summary links to the PR to open.
 
 ## License
 
