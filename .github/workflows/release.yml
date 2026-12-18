@@ -28,15 +28,23 @@ jobs:
           registry-url: 'https://registry.npmjs.org'
       - run: bun install --frozen-lockfile
       - name: Version PR or publish
+        id: changesets
         uses: changesets/action@v1
         with:
           version: bun run version
           publish: bun run release
           title: '🚀 Version Packages'
           commit: '🚀 Version Packages'
+          # changesets v3 output no longer tells the action what it tagged; the next step does it
+          createGithubReleases: false
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NPM_CONFIG_PROVENANCE: true
+      - name: Push tags and create GitHub releases
+        if: steps.changesets.outputs.hasChangesets == 'false'
+        run: bun ./scripts/github-releases.js
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   typst:
     # Typst Universe only accepts packages by PR to typst/packages. Open one when
