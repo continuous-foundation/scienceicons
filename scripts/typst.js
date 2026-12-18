@@ -1,12 +1,8 @@
 const fs = require('fs').promises;
-const camelcase = require('camelcase');
-const { promisify } = require('util');
-const rimraf = promisify(require('rimraf'));
-const svgr = require('@svgr/core').default;
 const { dirname } = require('path');
 
 async function getSvgText(style) {
-  let files = await fs.readdir(`./optimized/${style}`);
+  let files = (await fs.readdir(`./optimized/${style}`)).filter((f) => f.endsWith('.svg')).sort();
   return Promise.all(
     files.map(async (file) => ({
       svg: await fs.readFile(`./optimized/${style}/${file}`, 'utf8'),

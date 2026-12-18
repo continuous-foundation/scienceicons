@@ -19,6 +19,7 @@
     "preserveWatchOutput": true,
     "skipLibCheck": true,
     "strict": true,
+    "rootDir": "src/react",
     "outDir": "dist/react"
   },
   "include": ["src/react/**/*.ts", "src/react/**/*.tsx"],

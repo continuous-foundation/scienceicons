@@ -1,0 +1,21 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: oven-sh/setup-bun@v2
+      - uses: typst-community/setup-typst@v4
+      - run: bun install --frozen-lockfile
+      - run: bun run build
+      - name: Generated files are up to date
+        run: git diff --exit-code -- optimized typst ':!typst/docs/scienceicons.pdf'

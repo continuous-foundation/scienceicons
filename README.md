@@ -128,6 +128,25 @@ And the relevant icons will appear inline in your text. Use the icons in links b
 
 Methods for installing a bundled renderer are still in development by the MyST Markdown project and Curvenote. In the meantime you can install this package from git (`git+https://github.com/<org>/<repo>.git#<branch>`) and include in your build.
 
+## Development
+
+This repository is a [bun](https://bun.sh) workspace. Building the Typst package also needs the [typst](https://github.com/typst/typst) CLI.
+
+```bash
+bun install
+bun run build
+```
+
+### Releasing
+
+Releases use [changesets](https://github.com/changesets/changesets). Add a changeset to any PR that changes a package:
+
+```bash
+bun changeset
+```
+
+When changesets land on `main`, the Release workflow opens a "Version Packages" PR. Merging that PR publishes to npm and opens a PR on [typst/packages](https://github.com/typst/packages) for the Typst package.
+
 ## License
 
 This library is primarily based on [heroicons](https://www.npmjs.com/package/heroicons), see [MIT license](https://github.com/tailwindlabs/heroicons/blob/master/LICENSE). For other cases, license and attribution information can be found in comments within individual `.svg` files.

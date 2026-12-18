@@ -1,0 +1,88 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+concurrency: ${{ github.workflow }}-${{ github.ref }}
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # version commits and git tags
+      pull-requests: write # the "Version Packages" PR
+      id-token: write # npm trusted publishing (OIDC) and provenance
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: oven-sh/setup-bun@v2
+      - uses: typst-community/setup-typst@v4
+      # changesets publishes with npm; trusted publishing needs npm >= 11.5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          registry-url: 'https://registry.npmjs.org'
+      - run: bun install --frozen-lockfile
+      - name: Version PR or publish
+        uses: changesets/action@v1
+        with:
+          version: bun run version
+          publish: bun run release
+          title: '🚀 Version Packages'
+          commit: '🚀 Version Packages'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NPM_CONFIG_PROVENANCE: true
+
+  typst:
+    # Typst Universe only accepts packages by PR to typst/packages. Open one when
+    # typst/typst.toml on main has a version that typst/packages does not have yet.
+    needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      GH_TOKEN: ${{ secrets.TYPST_PACKAGES_TOKEN }}
+      FORK: ${{ vars.TYPST_PACKAGES_FORK }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: oven-sh/setup-bun@v2
+      - name: Check for a new Typst version
+        id: check
+        run: |
+          VERSION=$(sed -n 's/^version = "\(.*\)"/\1/p' typst/typst.toml)
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          if [ -z "$GH_TOKEN" ] || [ -z "$FORK" ]; then
+            echo "::notice::Set the TYPST_PACKAGES_TOKEN secret and TYPST_PACKAGES_FORK variable to submit Typst releases."
+            echo "submit=false" >> "$GITHUB_OUTPUT"
+          elif gh api "repos/typst/packages/contents/packages/preview/scienceicons/$VERSION" >/dev/null 2>&1; then
+            echo "scienceicons $VERSION is already in typst/packages."
+            echo "submit=false" >> "$GITHUB_OUTPUT"
+          elif [ -n "$(gh pr list --repo typst/packages --head "scienceicons-$VERSION" --state open --json number -q '.[].number')" ]; then
+            echo "A PR for scienceicons $VERSION is already open."
+            echo "submit=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "submit=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Open PR on typst/packages
+        if: steps.check.outputs.submit == 'true'
+        env:
+          VERSION: ${{ steps.check.outputs.version }}
+        run: |
+          bun install --frozen-lockfile
+          bun run build:svg && bun ./scripts/typst.js
+          gh repo sync "$FORK" --source typst/packages --branch main
+          git clone --depth 1 "https://x-access-token:${GH_TOKEN}@github.com/${FORK}.git" packages
+          make -C typst copy-files PACKAGE_FOLDER="$PWD/packages/packages/preview/scienceicons/$VERSION"
+          cd packages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "scienceicons-$VERSION"
+          git add packages/preview/scienceicons
+          git commit -m "scienceicons:$VERSION"
+          git push origin "scienceicons-$VERSION"
+          gh pr create --repo typst/packages --head "${FORK%%/*}:scienceicons-$VERSION" \
+            --title "scienceicons:$VERSION" \
+            --body "Release of scienceicons $VERSION from https://github.com/continuous-foundation/scienceicons."

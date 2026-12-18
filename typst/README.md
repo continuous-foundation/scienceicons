@@ -5,7 +5,7 @@ SVG icons for open-science articles
 ## Usage
 
 ```typst
-#import "@preview/scienceicons:0.1.0": open-access-icon
+#import "@preview/scienceicons:0.2.0": open-access-icon
 
 This article is Open Access #open-access-icon(color: orange, height: 1.1em, baseline: 20%)
 ```

@@ -1,0 +1,24 @@
+{
+  "name": "scienceicons",
+  "version": "0.2.0",
+  "license": "MIT",
+  "description": "Open science icons, by Continuous Science Foundation",
+  "keywords": [
+    "icons",
+    "open-science"
+  ],
+  "homepage": "https://github.com/continuous-foundation/scienceicons#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/continuous-foundation/scienceicons.git",
+    "directory": "scienceicons"
+  },
+  "files": [
+    "20/",
+    "24/",
+    "README.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
+}
