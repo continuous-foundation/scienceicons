@@ -1,6 +1,6 @@
 {
   "name": "@scienceicons/myst",
-  "version": "1.0.4",
+  "version": "1.1.0",
   "description": "Open Science Icons in MyST Markdown",
   "type": "module",
   "exports": {
