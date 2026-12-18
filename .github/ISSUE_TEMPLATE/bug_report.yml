@@ -1,0 +1,48 @@
+name: Bug report
+description: Something is wrong with an icon or one of the packages.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for reporting a problem. A small example that shows it helps the most.
+  - type: dropdown
+    id: package
+    attributes:
+      label: Package
+      description: Which package has the problem?
+      multiple: true
+      options:
+        - scienceicons (SVG files)
+        - '@scienceicons/react'
+        - '@scienceicons/vue'
+        - '@scienceicons/myst'
+        - '@preview/scienceicons (Typst)'
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The package version, and your React, Vue, MyST or Typst version if it matters.
+      placeholder: e.g. @scienceicons/react 0.2.0 with React 19
+    validations:
+      required: true
+  - type: input
+    id: icon
+    attributes:
+      label: Icon
+      description: Which icon, if the problem is with one in particular?
+      placeholder: e.g. orcid
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what you saw instead. Screenshots are welcome.
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Example
+      description: The smallest code that shows the problem.
+      render: text
