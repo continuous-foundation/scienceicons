@@ -21,7 +21,7 @@ const commit = args.find((arg) => !arg.startsWith('--'));
 const primary = 'scienceicons'; // its release is the one marked "Latest"
 
 function run(cmd, args, options = {}) {
-  return execFileSync(cmd, args, { cwd: root, encoding: 'utf8', ...options }).trim();
+  return (execFileSync(cmd, args, { cwd: root, encoding: 'utf8', ...options }) ?? '').trim();
 }
 
 function succeeds(cmd, args) {
