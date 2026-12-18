@@ -51,6 +51,8 @@ function config(plugins) {
     plugins: [
       { name: 'preset-default', params: { overrides: { convertPathData: { convertToQ: false } } } },
       'removeDimensions',
+      'removeTitle',
+      'convertStyleToAttrs',
       'sortAttrs',
       removeXmlSpace,
       ...plugins,

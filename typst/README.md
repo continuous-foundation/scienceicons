@@ -46,6 +46,7 @@ Additionally the raw SVG text for each icon can be found by replacing `Icon` wit
 - myst-icon
 - open-access-icon
 - orcid-icon
+- oshw-icon
 - osi-icon
 - ror-icon
 - semble-icon

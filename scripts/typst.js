@@ -41,8 +41,7 @@ async function writeReadMe(icons) {
   await ensureWrite(file, out.flat().join('\n'));
 }
 
-async function writeDocs(icons) {
-  const file = 'typst/docs/scienceicons.typ';
+async function writeDocs(icons, file) {
   const readme = (await fs.readFile(file, 'utf8')).toString();
   const lines = readme.split('\n');
 
@@ -82,7 +81,8 @@ async function buildIcons(package, style) {
 
   await ensureWrite(`${outDir}/index.typ`, logos);
   await writeReadMe(icons);
-  await writeDocs(icons);
+  await writeDocs(icons, 'typst/docs/scienceicons.typ');
+  await writeDocs(icons, 'typst/docs/icons.typ');
 }
 
 async function main(package) {

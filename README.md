@@ -137,6 +137,8 @@ bun install
 bun run build
 ```
 
+To add an icon, put its SVG in `src/24/solid/` (named like `my-icon.svg`) and run `bun run build`. That regenerates the optimized SVGs, the React and Vue components, the Typst package with its docs and `icons.png`, and the list of icons the MyST role accepts. CI fails if any generated file is out of date.
+
 ### Releasing
 
 Releases use [changesets](https://github.com/changesets/changesets). Add a changeset to any PR that changes a package:

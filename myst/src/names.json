@@ -1,6 +1,7 @@
 [
   { "name": "arxiv", "componentName": "ArxivIcon" },
   { "name": "binder", "componentName": "BinderIcon" },
+  { "name": "bluesky", "componentName": "BlueskyIcon" },
   { "name": "cc-by", "componentName": "CcByIcon" },
   { "name": "cc-nc", "componentName": "CcNcIcon" },
   { "name": "cc-nd", "componentName": "CcNdIcon" },
@@ -20,10 +21,13 @@
   { "name": "myst", "componentName": "MystIcon" },
   { "name": "open-access", "componentName": "OpenAccessIcon" },
   { "name": "orcid", "componentName": "OrcidIcon" },
+  { "name": "oshw", "componentName": "OshwIcon" },
   { "name": "osi", "componentName": "OsiIcon" },
   { "name": "ror", "componentName": "RorIcon" },
+  { "name": "semble", "componentName": "SembleIcon" },
   { "name": "slack", "componentName": "SlackIcon" },
   { "name": "twitter", "componentName": "TwitterIcon" },
   { "name": "website", "componentName": "WebsiteIcon" },
+  { "name": "x", "componentName": "XIcon" },
   { "name": "youtube", "componentName": "YoutubeIcon" }
 ]

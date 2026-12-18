@@ -130,6 +130,18 @@ async function buildIcons(package, style, format) {
   await ensureWrite(`${outDir}/index.d.ts`, exportAll(icons, 'esm', false));
 }
 
+// The MyST role accepts exactly the icons in 24/solid.
+async function writeMystNames() {
+  const icons = await getIcons('24/solid');
+  const rows = icons.map(
+    ({ file, componentName }) =>
+      `  ${JSON.stringify({ name: path.basename(file, '.svg'), componentName })
+        .replace(/([{,:])/g, '$1 ')
+        .replace(/}$/, ' }')}`,
+  );
+  await ensureWrite('./myst/src/names.json', `[\n${rows.join(',\n')}\n]\n`);
+}
+
 async function main(package) {
   const cjsPackageJson = { module: './esm/index.js', sideEffects: false };
   const esmPackageJson = { type: 'module', sideEffects: false };
@@ -156,6 +168,8 @@ async function main(package) {
     ensureWriteJson(`./${package}/24/solid/esm/package.json`, esmPackageJson),
     ensureWriteJson(`./${package}/24/solid/package.json`, cjsPackageJson),
   ]);
+
+  if (package === 'react') await writeMystNames();
 
   return console.log(`Finished building ${package} package.`);
 }
