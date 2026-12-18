@@ -1,7 +1,7 @@
 {
   "name": "@scienceicons/typst",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.1.0",
   "description": "Typst package for scienceicons. Versioned with changesets; typst.toml is synced from this file and published to Typst Universe.",
   "license": "MIT"
 }
