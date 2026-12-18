@@ -1,0 +1,42 @@
+name: Icon request
+description: Suggest an icon to add to scienceicons.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        scienceicons collects icons for open-science articles and websites: identifiers, licenses, platforms and communities. Check the [current icons](https://github.com/continuous-foundation/scienceicons/tree/main/src/24/solid) first.
+  - type: input
+    id: name
+    attributes:
+      label: Icon name
+      description: What is the icon of?
+      placeholder: e.g. Zenodo
+    validations:
+      required: true
+  - type: input
+    id: website
+    attributes:
+      label: Website
+      description: The project or organization the icon is for.
+      placeholder: https://
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why is it useful?
+      description: Where would it be used, in an article, on a website or in a tool?
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Logo source and license
+      description: A link to the official logo or brand guidelines, and its license if you know it. Icons need a license that lets us redistribute them.
+  - type: checkboxes
+    id: contribute
+    attributes:
+      label: Contributing
+      options:
+        - label: I can open a PR with the SVG (24×24, single color, added to `src/24/solid`).
