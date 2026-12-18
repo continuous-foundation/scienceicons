@@ -87,6 +87,12 @@ jobs:
           git add packages/preview/scienceicons
           git commit -m "scienceicons:$VERSION"
           git push origin "scienceicons-$VERSION"
-          gh pr create --repo typst/packages --head "${FORK%%/*}:scienceicons-$VERSION" \
+          # A fine-grained token can push to the fork but not open a PR on typst/packages:
+          # then leave a link in the job summary to open it by hand.
+          if ! gh pr create --repo typst/packages --head "${FORK%%/*}:scienceicons-$VERSION" \
             --title "scienceicons:$VERSION" \
-            --body "Release of scienceicons $VERSION from https://github.com/continuous-foundation/scienceicons."
+            --body "Release of scienceicons $VERSION from https://github.com/continuous-foundation/scienceicons."; then
+            URL="https://github.com/typst/packages/compare/main...${FORK%%/*}:${FORK#*/}:scienceicons-$VERSION?expand=1"
+            echo "::notice::Open the typst/packages PR: $URL"
+            echo "Open the typst/packages PR for scienceicons $VERSION: $URL" >> "$GITHUB_STEP_SUMMARY"
+          fi
