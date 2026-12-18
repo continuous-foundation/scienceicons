@@ -5,12 +5,12 @@
   "type": "module",
   "exports": {
     ".": {
-      "default": "./dist/scienceicons.mjs",
-      "types": "./dist/scienceicons.d.ts"
+      "types": "./dist/scienceicons.d.ts",
+      "default": "./dist/scienceicons.mjs"
     },
     "./react": {
-      "default": "./dist/react/index.js",
-      "types": "./dist/react/index.d.ts"
+      "types": "./dist/react/index.d.ts",
+      "default": "./dist/react/index.js"
     }
   },
   "files": [
@@ -18,15 +18,15 @@
     "src"
   ],
   "scripts": {
-    "prepare": "npm run build",
     "build:plugin": "tsup",
     "build:react": "tsc --project tsconfig.react.json",
-    "build": "npm run build:plugin && npm run build:react"
+    "build": "bun run build:plugin && bun run build:react"
   },
   "homepage": "https://github.com/continuous-foundation/scienceicons#readme",
   "repository": {
     "type": "git",
-    "url": "https://github.com/continuous-foundation/scienceicons.git"
+    "url": "https://github.com/continuous-foundation/scienceicons.git",
+    "directory": "myst"
   },
   "keywords": [
     "icons",
@@ -40,15 +40,16 @@
     "url": "https://github.com/continuous-foundation/scienceicons/issues"
   },
   "devDependencies": {
-    "@curvenote/common": "^0.2.6",
-    "@myst-theme/providers": "^0.13.0",
-    "@scienceicons/react": "*",
-    "lucide-react": "^0.400.0",
-    "myst-common": "^1.7.0",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1",
-    "tsup": "^8.1.0",
-    "typescript": "^5.5.3"
+    "@curvenote/common": "^0.14.0",
+    "@myst-theme/providers": "^2.1.1",
+    "@scienceicons/react": "workspace:*",
+    "@types/react": "^19.3.4",
+    "lucide-react": "^1.94.0",
+    "myst-common": "^1.13.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tsup": "^9.0.0",
+    "typescript": "^6.0.3"
   },
   "peerDependencies": {
     "@scienceicons/react": "*",

@@ -1,18 +1,21 @@
 const fs = require('fs').promises;
 const path = require('path');
-const camelcase = require('camelcase');
-const { promisify } = require('util');
-const rimraf = promisify(require('rimraf'));
-const svgr = require('@svgr/core').default;
+const camelcase = require('camelcase').default;
+const { transform: svgr } = require('@svgr/core');
 const babel = require('@babel/core');
+const reactJsx = require('@babel/plugin-transform-react-jsx').default;
 const { compile: compileVue } = require('@vue/compiler-dom');
 const { dirname } = require('path');
 
 let transform = {
   react: async (svg, componentName, format) => {
-    let component = await svgr(svg, { ref: true, titleProp: true }, { componentName });
+    let component = await svgr(
+      svg,
+      { ref: true, titleProp: true, jsxRuntime: 'classic', plugins: ['@svgr/plugin-jsx'] },
+      { componentName },
+    );
     let { code } = await babel.transformAsync(component, {
-      plugins: [[require('@babel/plugin-transform-react-jsx'), { useBuiltIns: true }]],
+      plugins: [[reactJsx, { runtime: 'classic' }]],
     });
 
     if (format === 'esm') {
@@ -21,6 +24,10 @@ let transform = {
 
     return code
       .replace('import * as React from "react"', 'const React = require("react")')
+      .replace(
+        /import \{ ([^}]+) \} from "react"/,
+        (_m, names) => `const { ${names} } = require("react")`,
+      )
       .replace('export default', 'module.exports =');
   },
   vue: (svg, componentName, format) => {
@@ -49,7 +56,7 @@ let transform = {
 };
 
 async function getIcons(style) {
-  let files = await fs.readdir(`./optimized/${style}`);
+  let files = (await fs.readdir(`./optimized/${style}`)).filter((f) => f.endsWith('.svg')).sort();
   return Promise.all(
     files.map(async (file) => ({
       file,
@@ -123,17 +130,29 @@ async function buildIcons(package, style, format) {
   await ensureWrite(`${outDir}/index.d.ts`, exportAll(icons, 'esm', false));
 }
 
+// The MyST role accepts exactly the icons in 24/solid.
+async function writeMystNames() {
+  const icons = await getIcons('24/solid');
+  const rows = icons.map(
+    ({ file, componentName }) =>
+      `  ${JSON.stringify({ name: path.basename(file, '.svg'), componentName })
+        .replace(/([{,:])/g, '$1 ')
+        .replace(/}$/, ' }')}`,
+  );
+  await ensureWrite('./myst/src/names.json', `[\n${rows.join(',\n')}\n]\n`);
+}
+
 async function main(package) {
   const cjsPackageJson = { module: './esm/index.js', sideEffects: false };
   const esmPackageJson = { type: 'module', sideEffects: false };
 
   console.log(`Building ${package} package...`);
 
-  await Promise.all([
-    rimraf(`./${package}/20/solid/*`),
-    rimraf(`./${package}/24/outline/*`),
-    rimraf(`./${package}/24/solid/*`),
-  ]);
+  await Promise.all(
+    ['20/solid', '24/outline', '24/solid'].map((style) =>
+      fs.rm(`./${package}/${style}`, { recursive: true, force: true }),
+    ),
+  );
 
   await Promise.all([
     buildIcons(package, '20/solid', 'cjs'),
@@ -149,6 +168,8 @@ async function main(package) {
     ensureWriteJson(`./${package}/24/solid/esm/package.json`, esmPackageJson),
     ensureWriteJson(`./${package}/24/solid/package.json`, cjsPackageJson),
   ]);
+
+  if (package === 'react') await writeMystNames();
 
   return console.log(`Finished building ${package} package.`);
 }

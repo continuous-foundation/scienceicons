@@ -62,6 +62,7 @@ Additionally the raw SVG text for each icon can be found by replacing `Icon` wit
 [`myst-icon`()], myst-icon(),
 [`open-access-icon`()], open-access-icon(),
 [`orcid-icon`()], orcid-icon(),
+[`oshw-icon`()], oshw-icon(),
 [`osi-icon`()], osi-icon(),
 [`ror-icon`()], ror-icon(),
 [`semble-icon`()], semble-icon(),

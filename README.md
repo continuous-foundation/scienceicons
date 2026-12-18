@@ -128,6 +128,27 @@ And the relevant icons will appear inline in your text. Use the icons in links b
 
 Methods for installing a bundled renderer are still in development by the MyST Markdown project and Curvenote. In the meantime you can install this package from git (`git+https://github.com/<org>/<repo>.git#<branch>`) and include in your build.
 
+## Development
+
+This repository is a [bun](https://bun.sh) workspace. Building the Typst package also needs the [typst](https://github.com/typst/typst) CLI.
+
+```bash
+bun install
+bun run build
+```
+
+To add an icon, put its SVG in `src/24/solid/` (named like `my-icon.svg`) and run `bun run build`. That regenerates the optimized SVGs, the React and Vue components, the Typst package with its docs and `icons.png`, and the list of icons the MyST role accepts. CI fails if any generated file is out of date.
+
+### Releasing
+
+Releases use [changesets](https://github.com/changesets/changesets). Add a changeset to any PR that changes a package:
+
+```bash
+bun changeset
+```
+
+When changesets land on `main`, the Release workflow opens a "Version Packages" PR. Merging that PR publishes to npm and pushes the Typst package to a branch on the `TYPST_PACKAGES_FORK` fork of [typst/packages](https://github.com/typst/packages) (using the `TYPST_PACKAGES_TOKEN` secret). It opens the PR when the token allows it; otherwise the job summary links to the PR to open.
+
 ## License
 
 This library is primarily based on [heroicons](https://www.npmjs.com/package/heroicons), see [MIT license](https://github.com/tailwindlabs/heroicons/blob/master/LICENSE). For other cases, license and attribution information can be found in comments within individual `.svg` files.

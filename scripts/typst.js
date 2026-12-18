@@ -1,12 +1,8 @@
 const fs = require('fs').promises;
-const camelcase = require('camelcase');
-const { promisify } = require('util');
-const rimraf = promisify(require('rimraf'));
-const svgr = require('@svgr/core').default;
 const { dirname } = require('path');
 
 async function getSvgText(style) {
-  let files = await fs.readdir(`./optimized/${style}`);
+  let files = (await fs.readdir(`./optimized/${style}`)).filter((f) => f.endsWith('.svg')).sort();
   return Promise.all(
     files.map(async (file) => ({
       svg: await fs.readFile(`./optimized/${style}/${file}`, 'utf8'),
@@ -45,8 +41,7 @@ async function writeReadMe(icons) {
   await ensureWrite(file, out.flat().join('\n'));
 }
 
-async function writeDocs(icons) {
-  const file = 'typst/docs/scienceicons.typ';
+async function writeDocs(icons, file) {
   const readme = (await fs.readFile(file, 'utf8')).toString();
   const lines = readme.split('\n');
 
@@ -86,7 +81,8 @@ async function buildIcons(package, style) {
 
   await ensureWrite(`${outDir}/index.typ`, logos);
   await writeReadMe(icons);
-  await writeDocs(icons);
+  await writeDocs(icons, 'typst/docs/scienceicons.typ');
+  await writeDocs(icons, 'typst/docs/icons.typ');
 }
 
 async function main(package) {
