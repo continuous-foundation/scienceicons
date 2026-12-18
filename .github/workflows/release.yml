@@ -81,7 +81,7 @@ jobs:
           git -C packages sparse-checkout set packages/preview/scienceicons
           make -C typst copy-files PACKAGE_FOLDER="$PWD/packages/packages/preview/scienceicons/$VERSION"
           # typst/packages asks for README links pinned to this release, not to main
-          sed -i "s#scienceicons/\(blob\|tree\)/main/#scienceicons/\1/${GITHUB_SHA}/#g" \
+          sed -i -E "s#scienceicons/(blob|tree)/main/#scienceicons/\1/${GITHUB_SHA}/#g" \
             "packages/packages/preview/scienceicons/$VERSION/README.md"
           cd packages
           git config user.name "github-actions[bot]"
