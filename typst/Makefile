@@ -10,7 +10,7 @@ copy-files:
 	@echo "Creating folder: $(PACKAGE_FOLDER)"
 	@mkdir -p $(PACKAGE_FOLDER)
 	@echo "Copying files into $(PACKAGE_FOLDER) ..."
-	cp LICENSE $(PACKAGE_FOLDER)
+	cp ../LICENSE $(PACKAGE_FOLDER) # one license for the whole repo
 	cp README.md $(PACKAGE_FOLDER)
 	cp index.typ $(PACKAGE_FOLDER)
 	cp typst.toml $(PACKAGE_FOLDER)
