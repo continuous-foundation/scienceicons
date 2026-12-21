@@ -21,3 +21,19 @@ jobs:
       - run: bun run build
       - name: Generated files are up to date
         run: git diff --exit-code -- optimized typst myst/src/names.json
+      # The same checks typst/packages runs on a submission (typst/package-check), run on
+      # the files the Release workflow would submit, so problems show up here first.
+      - name: Assemble the Typst package as it would be submitted
+        run: |
+          VERSION=$(sed -n 's/^version = "\(.*\)"/\1/p' typst/typst.toml)
+          PACKAGE="$RUNNER_TEMP/packages/preview/scienceicons/$VERSION"
+          make -C typst copy-files PACKAGE_FOLDER="$PACKAGE"
+          # As in release.yml: README links are pinned to the commit, not main
+          sed -i -E "s#scienceicons/(blob|tree)/main/#scienceicons/\1/${{ github.event.pull_request.head.sha || github.sha }}/#g" "$PACKAGE/README.md"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+      - name: typst-package-check
+        # Exits 1 on errors and 2 on warnings. Allow a warning on purpose with
+        # [tool.package-check.lints] in typst/typst.toml.
+        run: |
+          docker run --rm -v "$RUNNER_TEMP/packages:/packages" ghcr.io/typst/package-check:0.8.0 \
+            check --package-path /packages "@preview/scienceicons:$VERSION"
